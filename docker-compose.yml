@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  rsa_server:
+    build: .
+    image: ecc-flask-server:latest
+    environment:
+      - PORT=8443
+      - CERT_FILE=/certs/rsa3072.crt
+      - KEY_FILE=/certs/rsa3072.key
+    volumes:
+      - ./scripts/certs:/certs:ro
+      - ./:/workspace:ro
+    ports:
+      - "8443:8443"
+    command: ["python3", "/workspace/app.py"]
+
+  ec_server:
+    build: .
+    image: ecc-flask-server:latest
+    environment:
+      - PORT=8444
+      - CERT_FILE=/certs/ec_p256.crt
+      - KEY_FILE=/certs/ec_p256.key
+    volumes:
+      - ./scripts/certs:/certs:ro
+      - ./:/workspace:ro
+    ports:
+      - "8444:8444"
+    command: ["python3", "/workspace/app.py"]

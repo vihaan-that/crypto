@@ -1,0 +1,193 @@
+% bibliography.bib
+% BibTeX entries for ECC project references
+% Replace with exact citations when available
+
+@techreport{nist-ecc,
+  author       = {National Institute of Standards and Technology},
+  title        = {{FIPS PUB 186-4: Digital Signature Standard (DSS)}},
+  institution  = {U.S. Department of Commerce},
+  year         = {2013},
+  month        = {July},
+  note         = {Available at \url{https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf}},
+  type         = {Federal Information Processing Standards Publication}
+}
+
+@techreport{sec2,
+  author       = {Certicom Research},
+  title        = {{SEC 2: Recommended Elliptic Curve Domain Parameters, Version 2.0}},
+  institution  = {Standards for Efficient Cryptography},
+  year         = {2010},
+  month        = {January},
+  note         = {Available at \url{https://www.secg.org/sec2-v2.pdf}}
+}
+
+@misc{openssl,
+  author       = {{OpenSSL Software Foundation}},
+  title        = {{OpenSSL: Cryptography and SSL/TLS Toolkit}},
+  year         = {2024},
+  howpublished = {\url{https://www.openssl.org/}},
+  note         = {Accessed: November 2025}
+}
+
+@misc{libsecp256k1,
+  author       = {Pieter Wuille and others},
+  title        = {{libsecp256k1: Optimized C library for ECDSA signatures and secret/public key operations on curve secp256k1}},
+  year         = {2024},
+  howpublished = {\url{https://github.com/bitcoin-core/secp256k1}},
+  note         = {Accessed: November 2025}
+}
+
+@misc{bitcoin-bip32,
+  author       = {Pieter Wuille},
+  title        = {{BIP-32: Hierarchical Deterministic Wallets}},
+  year         = {2012},
+  month        = {February},
+  howpublished = {\url{https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki}},
+  note         = {Bitcoin Improvement Proposal}
+}
+
+@book{hankerson2004guide,
+  author    = {Hankerson, Darrel and Menezes, Alfred J. and Vanstone, Scott},
+  title     = {{Guide to Elliptic Curve Cryptography}},
+  year      = {2004},
+  publisher = {Springer},
+  address   = {New York, NY},
+  isbn      = {978-0-387-95273-4}
+}
+
+@book{koblitz1994course,
+  author    = {Koblitz, Neal},
+  title     = {{A Course in Number Theory and Cryptography}},
+  year      = {1994},
+  edition   = {2nd},
+  publisher = {Springer},
+  address   = {New York, NY},
+  series    = {Graduate Texts in Mathematics},
+  isbn      = {978-0-387-94293-3}
+}
+
+@inproceedings{bernstein2006curve25519,
+  author    = {Bernstein, Daniel J.},
+  title     = {{Curve25519: New Diffie-Hellman Speed Records}},
+  booktitle = {Public Key Cryptography -- PKC 2006},
+  year      = {2006},
+  pages     = {207--228},
+  publisher = {Springer},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3958}
+}
+
+@misc{safecurves,
+  author       = {Bernstein, Daniel J. and Lange, Tanja},
+  title        = {{SafeCurves: choosing safe curves for elliptic-curve cryptography}},
+  year         = {2024},
+  howpublished = {\url{https://safecurves.cr.yp.to/}},
+  note         = {Accessed: November 2025}
+}
+
+@misc{cryptography-pyca,
+  author       = {{Python Cryptographic Authority}},
+  title        = {{cryptography: Python library for cryptographic recipes and primitives}},
+  year         = {2024},
+  howpublished = {\url{https://cryptography.io/}},
+  note         = {Version 46.0.3, Accessed: November 2025}
+}
+
+@misc{coincurve,
+  author       = {Ofek Lev},
+  title        = {{coincurve: Cross-platform Python CFFI bindings for libsecp256k1}},
+  year         = {2024},
+  howpublished = {\url{https://github.com/ofek/coincurve}},
+  note         = {Version 21.0.0, Accessed: November 2025}
+}
+
+@techreport{nist-quantum,
+  author       = {National Institute of Standards and Technology},
+  title        = {{Post-Quantum Cryptography: Selected Algorithms 2022}},
+  institution  = {U.S. Department of Commerce},
+  year         = {2022},
+  month        = {July},
+  note         = {CRYSTALS-Kyber (encryption), CRYSTALS-Dilithium (signatures)}
+}
+
+@article{shor1997polynomial,
+  author    = {Shor, Peter W.},
+  title     = {{Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer}},
+  journal   = {SIAM Journal on Computing},
+  volume    = {26},
+  number    = {5},
+  pages     = {1484--1509},
+  year      = {1997},
+  publisher = {SIAM}
+}
+
+@inproceedings{kocher1996timing,
+  author    = {Kocher, Paul C.},
+  title     = {{Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems}},
+  booktitle = {Advances in Cryptology -- CRYPTO '96},
+  year      = {1996},
+  pages     = {104--113},
+  publisher = {Springer},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1109}
+}
+
+@rfc{rfc8446,
+  author       = {E. Rescorla},
+  title        = {{The Transport Layer Security (TLS) Protocol Version 1.3}},
+  howpublished = {RFC 8446},
+  year         = {2018},
+  month        = {August},
+  publisher    = {Internet Engineering Task Force},
+  url          = {https://www.rfc-editor.org/rfc/rfc8446}
+}
+
+@misc{bitcoin-whitepaper,
+  author       = {Nakamoto, Satoshi},
+  title        = {{Bitcoin: A Peer-to-Peer Electronic Cash System}},
+  year         = {2008},
+  howpublished = {\url{https://bitcoin.org/bitcoin.pdf}},
+  note         = {Accessed: November 2025}
+}
+
+@misc{bip173,
+  author       = {Pieter Wuille and Greg Maxwell},
+  title        = {{BIP-173: Base32 address format for native v0-16 witness outputs}},
+  year         = {2017},
+  month        = {March},
+  howpublished = {\url{https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki}},
+  note         = {Bitcoin Improvement Proposal (Bech32 encoding)}
+}
+
+@article{rivest1978method,
+  author    = {Rivest, Ronald L. and Shamir, Adi and Adleman, Leonard},
+  title     = {{A Method for Obtaining Digital Signatures and Public-Key Cryptosystems}},
+  journal   = {Communications of the ACM},
+  volume    = {21},
+  number    = {2},
+  pages     = {120--126},
+  year      = {1978},
+  publisher = {ACM}
+}
+
+@inproceedings{miller1985use,
+  author    = {Miller, Victor S.},
+  title     = {{Use of Elliptic Curves in Cryptography}},
+  booktitle = {Advances in Cryptology -- CRYPTO '85},
+  year      = {1986},
+  pages     = {417--426},
+  publisher = {Springer},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {218}
+}
+
+@article{koblitz1987elliptic,
+  author    = {Koblitz, Neal},
+  title     = {{Elliptic Curve Cryptosystems}},
+  journal   = {Mathematics of Computation},
+  volume    = {48},
+  number    = {177},
+  pages     = {203--209},
+  year      = {1987},
+  publisher = {American Mathematical Society}
+}

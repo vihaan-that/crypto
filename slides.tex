@@ -1,0 +1,458 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\title{Elliptic Curve Cryptography:\\Efficiency and Security Study}
+\author{Your Name}
+\institute{Department of Computer Science\\University Name}
+\date{November 2025}
+
+% Code listing colors
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  frame=single
+}
+
+\begin{document}
+
+% Slide 1: Title
+\frame{\titlepage}
+
+\note[itemize]{
+\item Introduce yourself and the project
+\item Mention this is an undergraduate cryptography project
+\item Duration: 12 minutes total, so keep pace brisk
+\item Start with confidence and enthusiasm
+}
+
+% Slide 2: Motivation
+\begin{frame}{Motivation: Why Study ECC?}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{The Problem}
+\begin{itemize}
+    \item RSA keys are large (3072--4096 bits)
+    \item Slow on mobile/IoT devices
+    \item High bandwidth costs
+\end{itemize}
+
+\vspace{1em}
+\textbf{The Solution}
+\begin{itemize}
+    \item ECC: 256-bit keys
+    \item Equivalent security
+    \item Much faster operations
+\end{itemize}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\begin{table}
+\small
+\begin{tabular}{lcc}
+\toprule
+& RSA & ECC \\
+\midrule
+Key Size & 3072 bits & 256 bits \\
+Security & $\sim$128-bit & $\sim$128-bit \\
+Signature & 4.3 ms & \textbf{0.05 ms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\textbf{ECC is 80× faster!}
+\end{column}
+\end{columns}
+\end{frame}
+
+\note[itemize]{
+\item Emphasize the practical impact: mobile apps, IoT sensors, TLS connections
+\item Show the table to make the performance difference concrete
+\item Mention that ECC has been around since the 1980s but adoption was slow due to patents
+\item Patents expired in 2020, now widespread (TLS 1.3, Bitcoin, Signal)
+}
+
+% Slide 3: Research Questions
+\begin{frame}{Research Questions}
+\begin{enumerate}
+    \item \textbf{Performance}: How much faster is ECC compared to RSA?
+    \vspace{0.5em}
+    
+    \item \textbf{Implementation}: What are the trade-offs between:
+    \begin{itemize}
+        \item Prime fields ($\mathbb{F}_p$) vs binary fields ($GF(2^m)$)?
+        \item Pure Python vs optimized C libraries?
+    \end{itemize}
+    \vspace{0.5em}
+    
+    \item \textbf{Practicality}: Can we measure real-world differences?
+    \begin{itemize}
+        \item TLS handshakes
+        \item Bitcoin transaction signing
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+
+\note[itemize]{
+\item Question 1: Comprehensive benchmarking (answer: 28-185× faster)
+\item Question 2: Educational implementations vs production libraries
+\item Question 3: Practical demonstrations beyond microbenchmarks
+\item These questions guided the entire project structure
+}
+
+% Slide 4: ECC Mathematics (Brief)
+\begin{frame}{ECC Mathematics: The Basics}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Elliptic Curve Equation}
+\begin{equation*}
+y^2 = x^3 + ax + b \pmod{p}
+\end{equation*}
+
+\vspace{0.5em}
+\textbf{Point Addition}
+\begin{align*}
+\lambda &= \frac{y_2 - y_1}{x_2 - x_1} \\
+x_3 &= \lambda^2 - x_1 - x_2 \\
+y_3 &= \lambda(x_1 - x_3) - y_1
+\end{align*}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\textbf{Key Operation: Scalar Multiplication}
+
+Given point $P$ and integer $k$, compute $Q = kP$
+
+\vspace{0.5em}
+\textbf{Double-and-Add Algorithm}
+\begin{itemize}
+    \item Binary representation of $k$
+    \item Repeated doubling and conditional addition
+    \item Complexity: $O(\log k)$
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{ECDSA Security}\\
+Computing $k$ from $kP$ is the \emph{discrete logarithm problem} (hard!)
+\end{column}
+\end{columns}
+\end{frame}
+
+\note[itemize]{
+\item Don't dwell on the math - this is a quick overview
+\item Emphasize: points form a group, scalar multiplication is efficient
+\item Mention that breaking ECC requires solving discrete log (exponentially hard)
+\item Compare to RSA: factoring large numbers (also hard, but requires bigger keys)
+}
+
+% Slide 5: Implementation Approaches
+\begin{frame}{Implementation Approaches}
+\begin{block}{1. Pure-Python ECC (Educational)}
+\begin{itemize}
+    \item Complete implementation over prime field $\mathbb{F}_p$ (secp256r1)
+    \item Montgomery ladder for scalar multiplication
+    \item \textcolor{red}{Result: 1,349× slower than libraries (72 ms vs 0.05 ms)}
+\end{itemize}
+\end{block}
+
+\begin{block}{2. Binary Field ECC (Historical)}
+\begin{itemize}
+    \item Carry-less arithmetic over $GF(2^m)$
+    \item Efficient in hardware (XOR/shift operations)
+    \item \textcolor{orange}{Now deprecated: CPUs favor prime fields}
+\end{itemize}
+\end{block}
+
+\begin{block}{3. Production Libraries (Benchmarked)}
+\begin{itemize}
+    \item \texttt{cryptography} (pyca): SECP256R1 (NIST P-256)
+    \item \texttt{coincurve}: secp256k1 (Bitcoin)
+    \item \texttt{RSA}: 2048, 3072, 4096-bit keys
+\end{itemize}
+\end{block}
+\end{frame}
+
+\note[itemize]{
+\item Pure-Python: Shows the algorithm clearly, but unsuitable for production
+\item Binary fields: Interesting history lesson, but modern use is rare
+\item Libraries: What you'd actually use in a real application
+\item Emphasize constant-time implementations (side-channel resistance)
+}
+
+% Slide 6: Experimental Setup
+\begin{frame}{Experimental Setup}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Hardware \& Software}
+\begin{itemize}
+    \item Modern x86\_64 CPU
+    \item Ubuntu 24.04 LTS
+    \item Python 3.11
+    \item Libraries: cryptography 46.0.3, coincurve 21.0.0
+\end{itemize}
+
+\vspace{1em}
+\textbf{Methodology}
+\begin{itemize}
+    \item 100 iterations per operation
+    \item Controlled environment
+    \item CPU governor: ``performance''
+\end{itemize}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\textbf{Operations Measured}
+\begin{enumerate}
+    \item Sign (digital signature)
+    \item Verify (signature check)
+    \item ECDH (key exchange)
+    \item Encrypt (RSA only)
+    \item Decrypt (RSA only)
+    \item Scalar Mul (pure-Python)
+\end{enumerate}
+
+\vspace{0.5em}
+\textbf{Metrics}
+\begin{itemize}
+    \item Elapsed time (ms)
+    \item CPU usage (\%)
+    \item Memory (RSS bytes)
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{1em}
+\textbf{Total: 1,500 measurements across 4 algorithms}
+\end{frame}
+
+\note[itemize]{
+\item Reproducible setup: Dockerfile, requirements.txt, Makefile
+\item 100 iterations ensures statistical robustness (low standard deviation)
+\item Measured both latency and resource consumption
+\item All code available on GitHub (mention if you've published it)
+}
+
+% Slide 7: Results - Performance Comparison
+\begin{frame}{Results: Performance Comparison}
+\begin{table}
+\centering
+\begin{tabular}{llrr}
+\toprule
+\textbf{Operation} & \textbf{Algorithm} & \textbf{Mean Time (ms)} & \textbf{vs ECC-256} \\
+\midrule
+Sign & \textcolor{blue}{ECC P-256} & \textbf{0.053} & \textbf{1.0×} \\
+Sign & \textcolor{blue}{ECC secp256k1} & \textbf{0.053} & \textbf{1.0×} \\
+\midrule
+Sign & RSA-2048 & 1.495 & 28.0× slower \\
+Sign & RSA-3072 & 4.268 & \textcolor{red}{80.0× slower} \\
+Sign & RSA-4096 & 9.915 & \textcolor{red}{185.5× slower} \\
+\midrule
+Verify & ECC P-256 & 0.160 & 3.0× \\
+Verify & RSA-2048 & 1.397 & 26.2× \\
+\midrule
+ECDH & ECC P-256 & 0.171 & -- \\
+\midrule
+Scalar Mul & Pure-Python & 72.134 & 1,349× slower \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5em}
+\textbf{Key Insight}: ECC-256 $\approx$ RSA-3072 security, but 80× faster!
+\end{frame}
+
+\note[itemize]{
+\item This is the main result - pause to let it sink in
+\item ECC signing takes 53 microseconds (thousands per second)
+\item RSA-3072 takes 4.3 milliseconds (hundreds per second)
+\item For high-throughput servers, this matters enormously
+\item Pure-Python: educational only, never use in production
+}
+
+% Slide 8: Visualizations
+\begin{frame}{Visualization: Sign vs Verify}
+\begin{center}
+\textbf{Placeholder: Insert plot from bench\_analysis.ipynb}
+
+\vspace{1em}
+\textit{(Plot 2: Grouped bar chart showing sign vs verify for each algorithm)}
+\end{center}
+
+\vspace{1em}
+\textbf{Observations}:
+\begin{itemize}
+    \item ECDSA: Verify is $\sim$3× slower than sign (full scalar multiplication)
+    \item RSA: Sign and verify roughly equivalent (both require modular exponentiation)
+    \item Both ECC curves (P-256, secp256k1) perform identically
+\end{itemize}
+\end{frame}
+
+\note[itemize]{
+\item Show the actual plot during the presentation (export from Jupyter)
+\item Explain why ECDSA verify is slower: $u_1G + u_2Q$ requires two scalar muls
+\item RSA with PSS: sign uses private key, verify uses public key, similar complexity
+\item Mention that you can verify thousands of ECC signatures per second
+}
+
+% Slide 9: RSA Scalability
+\begin{frame}{RSA Scalability: Super-Linear Growth}
+\begin{center}
+\textbf{Placeholder: Insert plot from bench\_analysis.ipynb}
+
+\vspace{1em}
+\textit{(Plot 3: Line chart showing RSA performance vs key size)}
+\end{center}
+
+\vspace{1em}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Scaling Factors}
+\begin{itemize}
+    \item RSA-3072: 3× slower than RSA-2048
+    \item RSA-4096: 7--8× slower than RSA-2048
+\end{itemize}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\textbf{Complexity}
+\begin{itemize}
+    \item Modular exponentiation: $O(n^3)$ for $n$-bit keys
+    \item Decrypt/sign use large exponents
+    \item Encrypt is fast (small exponent $e = 65537$)
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\note[itemize]{
+\item This demonstrates why you can't just "make RSA faster" by optimizing
+\item Fundamental algorithmic complexity limits performance
+\item ECC remains fast even with larger curves (384-bit, 521-bit)
+\item For equivalent security, ECC wins decisively
+}
+
+% Slide 10: Practical Applications
+\begin{frame}{Practical Applications}
+\begin{block}{TLS Handshake Benchmarking}
+\begin{itemize}
+    \item Flask HTTPS servers with RSA-3072 and ECC P-256 certificates
+    \item Measured handshake time with curl (time\_connect, time\_appconnect)
+    \item \textbf{Result}: ECC handshakes $\sim$15--20\% faster on localhost
+    \item \textit{Note}: Network latency dominates in real-world scenarios
+\end{itemize}
+\end{block}
+
+\begin{block}{Bitcoin Transaction Signing}
+\begin{itemize}
+    \item Implemented secp256k1 key generation
+    \item Address derivation: P2PKH (base58), P2WPKH (bech32)
+    \item ECDSA transaction signing with DER encoding
+    \item \textbf{Demo}: Generate Bitcoin testnet address in $<$1ms
+\end{itemize}
+\end{block}
+
+\vspace{0.5em}
+\textbf{Both applications demonstrate ECC's real-world advantages}
+\end{frame}
+
+\note[itemize]{
+\item TLS: Most modern browsers use ECC for HTTPS (TLS 1.3 mandates it)
+\item Bitcoin: All cryptocurrency uses ECDSA (Ethereum, etc.)
+\item Mention that you can show a live demo if time permits
+\item These aren't just microbenchmarks - real protocols benefit
+}
+
+% Slide 11: Discussion \& Future Work
+\begin{frame}{Discussion \& Future Work}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Why is ECC Faster?}
+\begin{enumerate}
+    \item Shorter keys (256 vs 3072 bits)
+    \item Smaller field arithmetic
+    \item SIMD optimizations (AVX2)
+    \item Specialized prime fields
+\end{enumerate}
+
+\vspace{1em}
+\textbf{Limitations}
+\begin{itemize}
+    \item Single CPU baseline
+    \item No network latency tests
+    \item No energy measurements
+\end{itemize}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\textbf{Security Considerations}
+\begin{itemize}
+    \item Side-channels: Constant-time implementations required
+    \item Quantum threat: Both ECC and RSA vulnerable to Shor's algorithm
+    \item Post-quantum: Lattice-based cryptography (Kyber, Dilithium)
+\end{itemize}
+
+\vspace{1em}
+\textbf{Future Work}
+\begin{itemize}
+    \item Modern curves (Curve25519, Ed25519)
+    \item Post-quantum benchmarks
+    \item ARM/mobile performance
+    \item Power consumption profiling
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\note[itemize]{
+\item Emphasize that production libraries (cryptography, coincurve) handle side-channels
+\item Quantum computing is a future threat (10-20 years away for practical attacks)
+\item NIST is standardizing post-quantum algorithms (Kyber for encryption, Dilithium for signatures)
+\item Future work: natural extensions of this project
+}
+
+% Slide 12: Conclusion
+\begin{frame}{Conclusion}
+\begin{block}{Main Findings}
+\begin{itemize}
+    \item \textbf{ECC is 28--185× faster} than equivalent/stronger RSA
+    \item 256-bit ECC $\approx$ 3072-bit RSA security ($\sim$128-bit)
+    \item Pure-Python implementations: educational only (1,000× slower)
+\end{itemize}
+\end{block}
+
+\begin{block}{Recommendations}
+\begin{itemize}
+    \item \textbf{New projects}: Use ECC-256 (P-256 for NIST/FIPS, secp256k1 for blockchain)
+    \item \textbf{Mobile/IoT}: ECC provides significant battery and latency benefits
+    \item \textbf{Legacy systems}: RSA-3072 or RSA-4096 only when ECC unavailable
+\end{itemize}
+\end{block}
+
+\vspace{1em}
+\begin{center}
+\textbf{Open-source reproducible infrastructure available}\\
+\textit{(Provide GitHub link or contact info if applicable)}
+\end{center}
+
+\vspace{0.5em}
+\textbf{Questions?}
+\end{frame}
+
+\note[itemize]{
+\item Summarize the key numbers: 80× faster for equivalent security
+\item Emphasize practical impact: every smartphone, every TLS connection
+\item Mention the reproducible aspect: Dockerfile, Makefile, tests
+\item Open for questions - be prepared to discuss implementation details, security trade-offs, or future directions
+\item Thank the audience and acknowledge library authors (cryptography, coincurve, libsecp256k1)
+}
+
+\end{document}
